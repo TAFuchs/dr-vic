@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Dr. Vic - EGG</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Dr. Vic - EGG">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#58cc02">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--card:#fff;--ink:#3c3c3c;--mute:#8a8a8a;--line:#e5e5e5;--g:#58cc02;--gd:#46a302;--r:#ff4b4b;--okbg:#d7ffb8;--okink:#3f8f01;--nobg:#ffdfe0;--noink:#c4232b;--sel:#ddf4ff;--blue:#1cb0f6}
+@media (prefers-color-scheme:dark){:root{--bg:#131f24;--card:#18282f;--ink:#f1f7fb;--mute:#8fa3ad;--line:#37464f;--okbg:#1f3a14;--okink:#93e05a;--nobg:#42202a;--noink:#ff8a90;--sel:#163747}}
+:root[data-theme=light]{--bg:#fff;--card:#fff;--ink:#3c3c3c;--mute:#8a8a8a;--line:#e5e5e5;--okbg:#d7ffb8;--okink:#3f8f01;--nobg:#ffdfe0;--noink:#c4232b;--sel:#ddf4ff}
+:root[data-theme=dark]{--bg:#131f24;--card:#18282f;--ink:#f1f7fb;--mute:#8fa3ad;--line:#37464f;--okbg:#1f3a14;--okink:#93e05a;--nobg:#42202a;--noink:#ff8a90;--sel:#163747}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Rubik,system-ui,Arial,sans-serif}
+body{font-size:17px;line-height:1.55}
+#app{max-width:560px;margin:0 auto;padding:env(safe-area-inset-top) 16px 260px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.top{position:sticky;top:0;background:var(--bg);z-index:3;display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:2px solid var(--line);font-weight:700;gap:8px}
+.icon{background:none;border:0;font-size:20px;padding:4px 8px}
+.goal{height:10px;background:var(--line);border-radius:9px;overflow:hidden;margin:10px 0 2px}
+.goal i,.bar i{display:block;height:100%;background:var(--g);border-radius:9px;transition:width .4s}
+.small{font-size:14px;color:var(--mute)}
+.unit{margin:16px 0;padding:14px 16px;border-radius:16px;color:#fff;background:var(--g)}
+.path{display:flex;flex-direction:column;align-items:center;gap:14px;padding-top:8px}
+.stop{display:flex;flex-direction:column;align-items:center;text-align:center}
+.node{width:86px;height:80px;border-radius:50%;border:0;background:var(--c);box-shadow:0 8px 0 rgba(0,0,0,.18),inset 0 0 0 200px transparent;font-size:36px;filter:none}
+.node:active{transform:translateY(6px);box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.node.lock{background:var(--line);filter:grayscale(1);opacity:.7}
+.node.cur{animation:bob 1.4s infinite ease-in-out;outline:6px solid var(--line);outline-offset:5px}
+@keyframes bob{50%{transform:translateY(-7px)}}
+.lbl{margin-top:14px;font-weight:700;font-size:15px;max-width:220px}
+.stars{color:#ffc800;letter-spacing:3px}
+.btn{display:block;width:100%;margin-top:14px;padding:13px;border:0;border-radius:16px;background:var(--g);color:#fff;font-weight:700;box-shadow:0 4px 0 var(--gd)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--gd)}
+.btn:disabled{background:var(--line);color:var(--mute);box-shadow:none;cursor:default}
+.btn.ghost{background:var(--card);color:var(--blue);border:2px solid var(--line);box-shadow:0 3px 0 var(--line)}
+.btn.red{background:var(--r);box-shadow:0 4px 0 #c4232b}
+.head{display:flex;align-items:center;gap:10px;padding:14px 0}
+.bar{flex:1;height:16px;background:var(--line);border-radius:9px;overflow:hidden}
+.concept{border:2px solid var(--line);border-radius:18px;padding:18px;background:var(--card);animation:in .3s}
+.concept h2{margin:0 0 8px}
+@keyframes in{from{opacity:0;transform:translateX(-24px)}}
+h2.q{font-size:20px;line-height:1.45;margin:8px 0 16px}
+.case{background:var(--sel);border-radius:14px;padding:12px 14px;margin:6px 0 10px}
+.tag{font-size:13px;font-weight:700;color:var(--blue)}
+.opt{display:block;width:100%;text-align:right;padding:13px 14px;margin:9px 0;background:var(--card);border:2px solid var(--line);border-bottom-width:4px;border-radius:14px;unicode-bidi:plaintext}
+.opt.on{border-color:var(--blue);background:var(--sel)}
+.opt.ok{border-color:var(--g);background:var(--okbg)}
+.opt.no{border-color:var(--r);background:var(--nobg);animation:shake .3s}
+.opt.done{opacity:.35}
+@keyframes shake{25%{transform:translateX(6px)}75%{transform:translateX(-6px)}}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.cols .opt{min-height:64px;text-align:center;font-size:15px}
+.sheet{position:fixed;bottom:0;left:0;right:0;z-index:5;padding:14px 16px calc(14px + env(safe-area-inset-bottom));background:var(--bg);border-top:2px solid var(--line);max-height:65vh;overflow:auto}
+.sheet>div{max-width:528px;margin:0 auto}
+.sheet.ok{background:var(--okbg);color:var(--okink)}
+.sheet.no{background:var(--nobg);color:var(--noink)}
+.sheet .why{color:var(--ink);margin:6px 0 0}
+.sheet h3{margin:0}
+.end{text-align:center;padding-top:40px}
+.big{font-size:80px;animation:bob 1.2s infinite}
+.tiles{display:flex;gap:10px;justify-content:center}
+.tile{border:2px solid var(--line);border-radius:14px;padding:10px 18px;font-weight:700}
+.hero{display:flex;align-items:center;gap:12px;margin:14px 0 4px}.hero img{width:96px;height:auto;flex:none}.hero b{font-size:22px}.endimg{width:140px;margin:0 auto;display:block}
+svg{display:block;width:100%;max-width:420px;margin:0 auto 12px;direction:ltr}
+.conf{position:fixed;top:-12px;width:9px;height:14px;z-index:9;pointer-events:none;animation:fall 1.8s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(700deg)}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+// M: בחירה (התשובה הראשונה היא הנכונה) · C: מקרה קליני · T: נכון/לא נכון · O: סידור · P: התאמה
+const M=(q,o,e,x)=>({t:'mc',q,o,e,...x});
+const C=(v,q,o,e,x)=>({t:'mc',v,q,o,e,...x});
+const T=(q,a,e)=>({t:'tf',q,a,e});
+const O=(q,o,e)=>({t:'ord',q,o,e});
+const P=(q,p,e)=>({t:'match',q,p,e});
+
+const LEVELS=[
+{icon:'👂',name:'אוזן: אנטומיה ושמיעה',color:'#58a700',
+cards:[
+['שלושה חלקים','<b>חיצונית</b>: אפרכסת ותעלה. <b>תיכונה</b>: עור התוף, פטיש, סדן, ארכוף וחצוצרת השמע. <b>פנימית</b>: שבלול (שמיעה) ומערכת וסטיבולרית (שיווי משקל).'],
+['שני סוגי ליקוי','<b>הולכתי (CHL)</b>: הצליל לא מגיע לשבלול (חיצונית או תיכונה). <b>תחושתי־עצבי (SNHL)</b>: הבעיה בשבלול או בעצב.'],
+['מזלג קול 512Hz','<b>Weber</b> (אמצע המצח): ב־CHL הצליל נוטה לאוזן <u>החולה</u>, ב־SNHL לאוזן <u>הבריאה</u>.<br><b>Rinne</b>: תקין = אוויר חזק מעצם (חיובי). ב־CHL משמעותי: עצם חזקה מאוויר (שלילי).'],
+['עור התוף','נקודות ציון: ידית הפטיש, umbo, רפלקס האור ברביע הקדמי־תחתון, ו־pars flaccida למעלה.']],
+qs:[
+M('איזו עצמימה מחוברת ישירות לעור התוף?',['פטיש (Malleus)','סדן (Incus)','ארכוף (Stapes)','עצם הסלע'],'ידית הפטיש מעוגנת בעור התוף. הסדר: עור התוף ← פטיש ← סדן ← ארכוף ← החלון הסגלגל.'),
+O('סדרי את מסלול הצליל',['תעלת השמע','עור התוף','פטיש','סדן','ארכוף','חלון סגלגל','שבלול'],'האוזן התיכונה מתאימה עכבות (impedance matching): יחס השטחים בין עור התוף לחלון הסגלגל ומנוף העצמימות מגבירים את הלחץ.'),
+C('בת 34, ירידה בשמיעה באוזן ימין. Weber נוטה ימינה. Rinne מימין: עצם חזקה מאוויר.','מה סוג הליקוי?',['הולכתי מימין','תחושתי־עצבי מימין','תחושתי־עצבי משמאל','הולכתי משמאל'],'Weber לצד החולה יחד עם Rinne שלילי באותו צד = ליקוי הולכתי. לו היה SNHL מימין, Weber היה נוטה שמאלה.'),
+C('בן 60, ירידה בשמיעה משמאל. Weber נוטה ימינה. Rinne חיובי בשתי האוזניים.','מה סוג הליקוי?',['תחושתי־עצבי משמאל','הולכתי משמאל','הולכתי מימין','שמיעה תקינה'],'Weber בורח מהאוזן עם ה־SNHL אל האוזן הבריאה, ו־Rinne נשאר חיובי כי גם האוויר וגם העצם ירודים באופן יחסי.'),
+T('ב־Rinne "חיובי" המשמעות היא שהולכת העצם חזקה מהולכת האוויר.',false,'להפך. Rinne חיובי = אוויר > עצם, וזה הממצא התקין (וגם ב־SNHL).'),
+M('היכן ממוקם רפלקס האור בעור תוף ימני תקין?',['רביע קדמי־תחתון','רביע אחורי־עליון','רביע קדמי־עליון','רביע אחורי־תחתון'],'רפלקס האור פונה קדימה ולמטה. זו גם דרך לזהות באיזו אוזן מדובר בתמונה.'),
+M('באיזה אזור בשבלול מקודדים תדרים גבוהים?',['בבסיס','בקודקוד (apex)','בתעלות החצי־מעגליות','ב־utricle'],'ארגון טונוטופי: בסיס = תדרים גבוהים, קודקוד = נמוכים. לכן נזק אוטוטוקסי ופרסביאקוזיס פוגעים קודם בגבוהים.'),
+M('איזה שריר מחובר לארכוף ומעורב ברפלקס האקוסטי?',['Stapedius (עצב הפנים)','Tensor tympani (V3)','Tensor veli palatini','Levator veli palatini'],'Stapedius מעוצבב ע"י CN VII, ולכן שיתוק פנים פרוקסימלי עלול לגרום להיפראקוזיס. Tensor tympani מחובר לפטיש.'),
+M('למה תינוקות נוטים יותר לדלקות אוזן תיכונה?',['חצוצרת שמע קצרה ואופקית יותר','עור תוף דק יותר','תעלת שמע ארוכה יותר','שבלול לא מפותח'],'החצוצרה הקצרה והאופקית מאפשרת מעבר פתוגנים מהנזופרינקס ומנקזת פחות טוב. השבלול בגודל בוגר כבר בלידה.'),
+P('התאימי מבנה לתפקיד',[['שבלול','שמיעה'],['תעלות חצי־מעגליות','תאוצה זוויתית'],['Utricle ו־Saccule','תאוצה קווית וכבידה'],['חצוצרת שמע','השוואת לחצים']],'תעלות = סיבוב. אוטוליתים (utricle אופקי, saccule אנכי) = תנועה קווית.')
+]},
+
+{icon:'📈',name:'אודיולוגיה',color:'#1cb0f6',
+cards:[
+['אודיוגרם','ציר X: תדר (Hz). ציר Y: עוצמה (dB) כאשר <b>למטה = גרוע יותר</b>. תקין: ספים עד 20-25dB. ימין: עיגול אדום. שמאל: X כחול.'],
+['Air-bone gap','עצם תקינה + אוויר ירוד = <b>הולכתי</b>. שניהם ירודים יחד = <b>SNHL</b>. שניהם ירודים עם פער = <b>מעורב</b>.'],
+['טימפנומטריה','<b>A</b>: תקין. <b>B</b>: שטוח (נוזל, או נקב/צינורית אם נפח התעלה גדול). <b>C</b>: לחץ שלילי. <b>As</b>: נוקשות (אוטוסקלרוזיס). <b>Ad</b>: ניתוק עצמימות.']],
+qs:[
+M('מה מתאר האודיוגרם?',['ליקוי הולכתי','ליקוי תחושתי־עצבי','שמיעה תקינה','ליקוי מעורב'],'ספי העצם תקינים והאוויר ירוד: קיים air-bone gap. זהו ליקוי הולכתי.',{g:{a:[45,45,40,35,40],b:[10,10,5,10,10]}}),
+M('מה מתאר האודיוגרם?',['SNHL בתדרים גבוהים','ליקוי הולכתי שטוח','SNHL בתדרים נמוכים','Notch רעש ב־4kHz'],'אוויר ועצם יורדים יחד בתדרים הגבוהים, ללא פער. דפוס אופייני לפרסביאקוזיס.',{g:{a:[10,15,30,55,70],b:[10,15,30,55,65]}}),
+C('בן 28, משרת בתותחנים, טינטון דו־צדדי.','מה הדפוס באודיוגרם?',['Notch רעש (סביב 4kHz)','SNHL בתדרים נמוכים','ליקוי הולכתי','Carhart notch'],'נזק מרעש יוצר שקע ב־3-6kHz עם התאוששות ב־8kHz. מטפלים במניעה: מגני שמיעה.',{g:{a:[10,10,15,55,20],b:[10,10,15,55,15]}}),
+C('ילד בן 4, ההורים מדווחים שמגביר את הטלוויזיה. טימפנוגרמה שטוחה עם נפח תעלה תקין.','מה האבחנה הסבירה?',['נוזל באוזן התיכונה (OME)','נקב בעור התוף','ניתוק עצמימות','תקין'],'Type B עם נפח תקין = נוזל. אותו קו שטוח עם נפח גדול היה מצביע על נקב או צינורית פתוחה.'),
+P('התאימי טימפנוגרמה',[['Type A','תקין'],['Type C','תפקוד לקוי של חצוצרת השמע'],['Type As','קיבוע הארכוף'],['Type Ad','ניתוק עצמימות']],'C = שיא בלחץ שלילי. As = shallow (נוקשה). Ad = deep (רפוי מדי).'),
+M('מהו Carhart notch?',['ירידה בסף העצם סביב 2kHz באוטוסקלרוזיס','שקע רעש ב־4kHz','ירידה באוויר ב־500Hz','ארטיפקט של מיסוך'],'זו ירידה מלאכותית בהולכת העצם שנובעת מקיבוע הארכוף, ומשתפרת לאחר ניתוח.'),
+M('איזו טימפנוגרמה מוצגת?',['Type C: לחץ שלילי','Type A: תקין','Type B: שטוח','Type As: נוקשות'],'השיא קיים אבל מוסט ללחץ שלילי (בערך 200- daPa), מה שמעיד על אוורור לקוי דרך חצוצרת השמע.',{ty:-200}),
+M('מה משמש לסקר שמיעה ביילודים?',['OAE ו/או AABR','אודיוגרם טונים טהורים','טימפנומטריה בלבד','מזלג קול'],'בדיקות אובייקטיביות. ביילודים בסיכון (כמו שהות בטיפול נמרץ) חשוב AABR, כדי לא לפספס נוירופתיה שמיעתית.'),
+T('הפרשי ספים אסימטריים תחושתיים־עצביים מצריכים בירור רטרוקוכלארי, למשל MRI.',true,'יש לשלול vestibular schwannoma. MRI עם גדוליניום (IAC) הוא בדיקת הבחירה, ו־ABR פחות רגיש לגידולים קטנים.'),
+M('דיבור (speech discrimination) ירוד באופן לא פרופורציונלי לספים מרמז על:',['בעיה רטרוקוכלארית','פקק שעווה','נוזל באוזן התיכונה','אוטוסקלרוזיס מוקדמת'],'כשההבנה גרועה בהרבה ממה שהאודיוגרם מנבא, חושדים בפגיעה בעצב השמע.')
+]},
+
+{icon:'🔥',name:'זיהומים ומחלות אוזן',color:'#ff9600',
+cards:[
+['AOM מול OME','<b>AOM</b>: עור תוף בולט, אדום, כאב וחום. <b>OME</b>: נוזל ללא סימני זיהום חריף, ולא מטפלים באנטיביוטיקה.'],
+['אוטיטיס חיצונית','כאב בהנעת האפרכסת/טרגוס. טיפול: ניקוי ו<b>טיפות</b> מקומיות. <b>ממאירה (necrotizing)</b>: סוכרתי קשיש, כאב עז, רקמת גרנולציה, Pseudomonas.'],
+['Cholesteatoma','אפיתל קשקשי באוזן התיכונה שהורס עצם. הפרשה מסריחה, retraction pocket ב־pars flaccida. הטיפול: <b>ניתוח</b>.']],
+qs:[
+C('בן שנה וחצי, חום 39, בכי בלילה. עור התוף בולט ואדום משני הצדדים.','מה הטיפול הראשוני (ללא אלרגיה)?',['אמוקסיצילין במינון גבוה','טיפות אוזניים בלבד','המתנה ללא טיפול','ציפרופלוקסצין פומי'],'AOM דו־צדדית מתחת לגיל שנתיים עם חום גבוה מצדיקה אנטיביוטיקה. קו ראשון: אמוקסיצילין 80-90 מ"ג/ק"ג/יום. אם קיבל אמוקסיצילין לאחרונה או יש גם דלקת לחמית: אוגמנטין.'),
+M('שלושת החיידקים השכיחים ב־AOM:',['Pneumococcus, H. influenzae, M. catarrhalis','Staph aureus, Pseudomonas, E. coli','Strep pyogenes, Klebsiella, Proteus','Mycoplasma, Chlamydia, Legionella'],'זו השלישייה הקלאסית, זהה גם בסינוסיטיס חריפה. Pseudomonas ו־Staph אופייניים לאוטיטיס חיצונית.'),
+C('בן 5, שבוע אחרי דלקת אוזן. אפרכסת דחופה קדימה ולמטה, אודם ורגישות מאחורי האוזן.','מה האבחנה?',['Mastoiditis חריפה','אוטיטיס חיצונית','לימפדניטיס בלבד','Cholesteatoma מולדת'],'מסטואידיטיס: אשפוז, אנטיביוטיקה תוך־ורידית, לרוב מירינגוטומיה. באבצס תת־פריוסטאלי או בסיבוך תוך־גולגולתי: ניקוז/מסטואידקטומי והדמיה.'),
+C('בן 78, סוכרתי, כאב אוזן עז שלא חולף חודש למרות טיפות. גרנולציה ברצפת התעלה.','מה האבחנה שאסור לפספס?',['Necrotizing otitis externa','פקק שעווה','OME','אוטוסקלרוזיס'],'אוסטאומיאליטיס של בסיס הגולגולת. בירור: CRP/ESR, CT/MRI, תרבית, וביופסיה לשלילת ממאירות. טיפול אנטי־פסאודומונלי ממושך ואיזון סוכר. CN VII עלול להיפגע.'),
+T('OME בילד ללא גורמי סיכון: ניתן לעקוב 3 חודשים לפני התערבות.',true,'רוב התפליטים נספגים מעצמם. לאחר 3 חודשים עם ירידה בשמיעה, ובמיוחד בילד בסיכון להתפתחות שפה, שוקלים צינוריות. אין תועלת באנטיהיסטמינים או סטרואידים.'),
+C('בן 45, OME חד־צדדי חדש, ללא הצטננות.','מה הצעד החשוב ביותר?',['אנדוסקופיה של הנזופרינקס','אנטיביוטיקה וחזרה בעוד חודש','צינורית מיד','שטיפת אוזן'],'תפליט חד־צדדי במבוגר הוא גידול בנזופרינקס עד שהוכח אחרת. זו שאלת מחלקה קלאסית!'),
+C('הפרשה מסריחה כרונית, ואוטוסקופיה מראה כיס עם קשקשים לבנים ב־attic.','מה הטיפול?',['ניתוח (טימפנו־מסטואידקטומי)','טיפות אנטיביוטיות לכל החיים','המתנה','צינורית אוורור'],'Cholesteatoma לא נעלמת. סיבוכים: נזק לעצמימות, לתעלה חצי־מעגלית (פיסטולה), לעצב הפנים ותוך־גולגולתיים. CT טמפורל לתכנון.'),
+M('בנקב בעור התוף, מאילו טיפות נמנעים?',['אמינוגליקוזידים (אוטוטוקסיים)','פלואורוקווינולונים','מי מלח','אף אחת'],'טיפות כמו גנטמיצין או ניאומיצין עלולות לחדור לאוזן הפנימית. בנקב בוחרים ציפרופלוקסצין או אופלוקסצין.'),
+C('אחרי סתירה לאוזן: נפיחות כחלחלה ורכה באפרכסת.','מה עושים?',['ניקוז דחוף וחבישה לוחצת','קרח ושחרור','אנטיביוטיקה בלבד','מעקב שבועיים'],'המטומה מנתקת את הסחוס מאספקת הדם ← נמק ו"אוזן כרובית". מנקזים ומצמידים את הפריכונדריום.')
+]},
+
+{icon:'🌀',name:'סחרחורת ושמיעה פתאומית',color:'#ce82ff',
+cards:[
+['לפי משך','שניות: <b>BPPV</b>. 20 דקות עד 12 שעות: <b>Ménière</b> (או מיגרנה). ימים: <b>Vestibular neuritis</b> (ללא ירידה בשמיעה) / <b>Labyrinthitis</b> (עם).'],
+['BPPV','Dix-Hallpike חיובי: ניסטגמוס מתפתל כלפי מעלה, עם השהיה והתעייפות (תעלה אחורית). טיפול: <b>Epley</b>.'],
+['HINTS','בסחרחורת חריפה מתמשכת: Head Impulse תקין, ניסטגמוס משנה כיוון, או Test of Skew חיובי ← חשד <b>מרכזי (שבץ)</b>.'],
+['SSNHL','ירידה תחושתית־עצבית של ≥30dB, ב־≥3 תדרים רצופים, בתוך 72 שעות. <b>דחוף</b>: סטרואידים מוקדם.']],
+qs:[
+C('בת 62, סחרחורת סיבובית של חצי דקה בכל התהפכות במיטה.','מה הבדיקה?',['Dix-Hallpike','CT ראש','Romberg בלבד','טימפנומטריה'],'תיאור קלאסי של BPPV. אין צורך בהדמיה או בתרופות וסטיבולריות. מבצעים Dix-Hallpike ואז Epley.'),
+M('מה הקריטריונים ל־Ménière מובהק?',['2+ התקפים של 20ד׳-12ש׳, SNHL בתדרים נמוכים-בינוניים ותסמינים אוראליים','סחרחורת של שניות בשינוי תנוחה','סחרחורת של ימים אחרי וירוס','ירידה בתדרים גבוהים בלבד'],'השלישייה: ורטיגו אפיזודי, ליקוי שמיעה תנודתי, טינטון/מלאות. טיפול מדורג: תזונה ואורח חיים, תרופות, זריקות טרנס־טימפניות, ניתוח.'),
+C('בן 55, סחרחורת רציפה מאז הבוקר. Head impulse תקין, ניסטגמוס שמתהפך לפי כיוון המבט.','מה עושים?',['בירור שבץ דחוף (MRI ונוירולוג)','Epley','שחרור עם תרופה נגד בחילה','אודיוגרם בעוד שבוע'],'בסחרחורת חריפה, Head impulse <u>תקין</u> הוא דווקא סימן מדאיג. CT לא מספיק לגומה האחורית.'),
+C('בת 40 קמה בבוקר ולא שומעת באוזן שמאל. אוטוסקופיה תקינה. Weber נוטה ימינה.','מה עושים?',['אודיוגרם דחוף וסטרואידים','אנטיהיסטמינים ומעקב','שטיפת אוזן','CT ראש שגרתי'],'SSNHL הוא מצב דחוף. אודיוגרם בהקדם (עד 14 יום), סטרואידים מערכתיים או תוך־תופיים, עדיף בשבועיים הראשונים, ו־MRI/ABR לשלילת שוואנומה.'),
+T('ב־SSNHL אידיופתי מומלץ לתת באופן שגרתי תרופות אנטי־ויראליות ומדללי דם.',false,'ההנחיה האמריקאית ממליצה <u>לא</u> לתת באופן שגרתי אנטי־ויראליים, תרומבוליטיים, מרחיבי כלי דם או תרופות ואזואקטיביות. גם CT ראש שגרתי אינו מומלץ.'),
+M('כשל בטיפול סטרואידי ראשוני ב־SSNHL. מה מציעים?',['סטרואידים תוך־תופיים כטיפול הצלה (שבועות 2-6)','אנטיביוטיקה','Epley','כריתת מבוך'],'Salvage intratympanic steroids. אפשר לשקול גם תא לחץ, בשילוב עם סטרואידים.'),
+C('בן 50, טינטון חד־צדדי וירידה הדרגתית בשמיעה, הבנת דיבור ירודה.','מה הבדיקה?',['MRI של תעלות השמע הפנימיות','CT סינוסים','Dix-Hallpike','סקר OAE'],'חשד ל־vestibular schwannoma. אפשרויות טיפול: מעקב, קרינה סטריאוטקטית או ניתוח, לפי גודל, גיל ושמיעה.'),
+P('התאימי משך לאבחנה',[['שניות','BPPV'],['שעות','Ménière'],['ימים, שמיעה תקינה','Vestibular neuritis'],['ימים, עם ירידה בשמיעה','Labyrinthitis']],'זו הטבלה שחוסכת את רוב הטעויות: קודם שואלים "כמה זמן נמשך כל התקף?".'),
+O('סדרי את שלבי Epley (BPPV ימני)',['ישיבה, ראש 45° ימינה','שכיבה עם ראש בהטיה לאחור','סיבוב הראש 90° שמאלה','גלגול לצד שמאל, פנים לרצפה','חזרה לישיבה'],'המטרה להחזיר את האוטוקוניה מהתעלה האחורית ל־utricle. נשארים בכל תנוחה עד שהניסטגמוס חולף, לפחות כ־30 שניות.')
+]},
+
+{icon:'👃',name:'אף וסינוסים',color:'#ff4b4b',
+cards:[
+['אפיסטקסיס','90% קדמי, ממקלעת <b>Kiesselbach</b> (Little\'s area). אחורי: לרוב <b>sphenopalatine</b>, מבוגרים, קשה לעצירה.'],
+['סינוסיטיס','חיידקית חריפה: תסמינים ≥10 ימים ללא שיפור, או החמרה אחרי שיפור. <b>כרונית</b>: ≥12 שבועות + עדות אובייקטיבית (אנדוסקופיה/CT).'],
+['דגלים אדומים','נפיחות סביב העין, ראייה כפולה, ירידה בראייה, סימנים נוירולוגיים. <b>מדוכא חיסון עם כאב/אזור שחור בחלל האף</b> = פטרת פולשנית.']],
+qs:[
+C('בת 20, דימום מהאף הקדמי.','מה הצעד הראשון?',['לחץ רציף על החלק הרך של האף, ראש מוטה קדימה','ראש לאחור וקרח על המצח','טמפון אחורי','CT'],'לפחות 5 דקות (נהוג 10-15) בלי להציץ. ראש לאחור גורם לבליעת דם.'),
+O('סדרי טיפול מדורג באפיסטקסיס',['לחץ ומכווץ כלי דם','איתור מקור וצריבה','טמפון קדמי','טמפון אחורי','קשירה אנדוסקופית או אמבוליזציה'],'מתקדמים מהפחות פולשני. תמיד קודם ABC, לחץ דם, ושאלה על נוגדי קרישה. מטופל עם טמפון אחורי מאושפז לניטור.'),
+C('נער בן 15, דימומים חוזרים וחסימה חד־צדדית באף. מסה אדמדמה בנזופרינקס.','מה נכון?',['חשד ל־JNA: הדמיה, ללא ביופסיה','ביופסיה במרפאה','אנטיביוטיקה','צריבה'],'Juvenile nasopharyngeal angiofibroma: גידול וסקולרי מאוד בנערים. ביופסיה עלולה לגרום לדימום מסכן חיים. CT/MRI, אמבוליזציה וניתוח.'),
+C('ילד אחרי מכה באף: חסימה דו־צדדית, בליטה סגולה ורכה על המחיצה.','מה עושים?',['ניקוז דחוף של המטומה במחיצה','מעקב ועד שבוע','תרסיס סטרואידי','צילום אף בלבד'],'Septal hematoma ← אבצס, נמק סחוס ו־saddle nose. תמיד מסתכלים <u>בתוך</u> האף אחרי טראומה.'),
+C('חולה לויקמיה בנויטרופניה, חום וכאב בפנים. קונכה שחורה ולא כואבת.','מה האבחנה?',['סינוסיטיס פטרייתית פולשנית חריפה','אלרגיה','סינוסיטיס ויראלית','פוליפ'],'חירום: ביופסיה דחופה, אמפוטריצין B ליפוזומלי, הטריה כירורגית ותיקון המצב החיסוני. גם בסוכרתי בקטואצידוזיס (mucor).'),
+C('ילד עם סינוסיטיס, עפעף נפוח, בליטת עין וכאב בתנועות העין.','מה הצעד הבא?',['אשפוז, אנטיביוטיקה IV ו־CT','אנטיביוטיקה פומית בבית','קומפרסים','תרסיס אף'],'סיבוך אורביטלי, לרוב מ־ethmoid. Chandler: preseptal, orbital cellulitis, אבצס תת־פריוסטאלי, אבצס אורביטלי, פקקת cavernous sinus. ירידה בראייה = ניקוז דחוף.'),
+M('פוליפ <u>חד־צדדי</u> במבוגר. מה חייבים לשלול?',['גידול, כמו inverted papilloma או ממאירות','רינוסיטיס אלרגית','הצטננות','סטיית מחיצה'],'פוליפוזיס אופיינית היא דו־צדדית. חד־צדדי = הדמיה וביופסיה (אחרי שלילת meningocele). בילד עם פוליפים חושבים על CF.'),
+M('נוזל שקוף חד־צדדי מהאף אחרי ניתוח סינוסים. איזו בדיקה?',['β2-transferrin','תרבית','אאוזינופילים','CRP'],'חשד לדליפת CSF. β2-transferrin (או β-trace) ספציפי ל־CSF.'),
+T('במחלת אף וסינוסים כרונית עם פוליפים, קו ראשון הוא שטיפות מלח וסטרואיד מקומי.',true,'ניתוח (FESS) בכישלון טיפול שמרני. בפוליפוזיס קשה יש גם טיפולים ביולוגיים, כמו dupilumab. שלישיית Samter: אסתמה, פוליפים, רגישות ל־NSAIDs.')
+]},
+
+{icon:'👅',name:'לוע, שקדים ושינה',color:'#ff6fae',
+cards:[
+['טבעת Waldeyer','אדנואיד, שקדים פלטיניים, שקדי לשון וטובריים.'],
+['כריתת שקדים','קריטריוני <b>Paradise</b>: 7 בשנה, או 5 בשנה במשך שנתיים, או 3 בשנה במשך 3 שנים, עם תיעוד. והאינדיקציה השכיחה בילדים: <b>הפרעות נשימה בשינה</b>.'],
+['דימום אחרי ניתוח','ראשוני: עד 24 שעות. שניוני: לרוב יום 5-10 (נשירת הגלד). כל דימום = הערכה.']],
+qs:[
+C('בן 22, כאב גרון חד־צדדי, trismus, קול "תפוח אדמה", ענבל דחוף הצידה.','מה האבחנה?',['אבצס פריטונזילרי','אפיגלוטיטיס','מונונוקלאוזיס','תת־סטף פשוט'],'טיפול: ניקוז (שאיבה או חתך), אנטיביוטיקה המכסה סטרפטוקוקים ואנאירובים, נוזלים ומשככי כאבים.'),
+M('ילד עם 4 דלקות שקדים בשנה האחרונה בלבד. מה ההמלצה לפי Paradise?',['מעקב (watchful waiting)','כריתת שקדים','אנטיביוטיקה מונעת לשנה','כריתת אדנואיד בלבד'],'לא עומד בסף 7/5/3. חריגים שמטים לניתוח: PFAPA, אבצס חוזר, ריבוי אלרגיות לאנטיביוטיקה.'),
+C('ילד, יום 7 אחרי כריתת שקדים, ירק כפית דם ונעצר.','מה עושים?',['הערכה דחופה בבית חולים והשגחה','להרגיע ולהישאר בבית','אספירין לכאב','ביקורת בעוד שבוע'],'"Sentinel bleed" עלול להקדים דימום גדול. בודקים את הלוע, ספירה וקרישה, ומשגיחים. דימום פעיל = חדר ניתוח.'),
+M('איזו תרופה <u>אסורה</u> לילדים לאחר כריתת שקדים?',['קודאין','פרצטמול','איבופרופן','נוזלים קרים'],'מטבוליזרים מהירים (CYP2D6) הופכים קודאין למורפין ← דיכוי נשימה ומוות. איבופרופן ופרצטמול מומלצים.'),
+M('לפני כריתת שקדים ל־OSA, מתי מומלצת בדיקת שינה (PSG)?',['מתחת לגיל שנתיים, השמנה, תסמונת דאון ומחלות נלוות','לכל ילד תמיד','אף פעם','רק אחרי הניתוח'],'גם במחלה נוירומוסקולרית, אנומליות קרניופציאליות, מחלת תאים חרמשיים, או כשיש אי־התאמה בין גודל השקדים לתסמינים.'),
+C('בת 17, חום, שקדים עם אקסודט, בלוטות אחוריות, טחול מוגדל. קיבלה אמוקסיצילין ופיתחה פריחה.','מה סביר?',['מונונוקלאוזיס (EBV)','סקרלט','אנפילקסיס','דיפתריה'],'בדיקה: monospot/סרולוגיה. להימנע מספורט מגע בגלל סיכון לקרע בטחול.'),
+P('התאימי',[['CPAP','קו ראשון ל־OSA במבוגר'],['אדנוטונזילקטומי','קו ראשון ל־OSA בילד עם היפרטרופיה'],['AHI','מדד חומרת OSA'],['DISE','אנדוסקופיה בשינה מושרית']],'במבוגר AHI: קל 5-15, בינוני 15-30, קשה מעל 30.'),
+T('לפני אדנואידקטומיה יש לבדוק חך, כולל submucous cleft.',true,'ענבל מפוצל או חריץ תת־רירי ← סיכון ל־velopharyngeal insufficiency (דיבור אנפי). שוקלים כריתה חלקית או הימנעות.')
+]},
+
+{icon:'🗣️',name:'גרון ונתיב אוויר',color:'#e5484d',
+cards:[
+['סטרידור לפי פאזה','<b>אינספירטורי</b>: מעל הקפלים (supraglottis). <b>ביפאזי</b>: גלוטיס/תת־גלוטיס. <b>אקספירטורי</b>: קנה תחתון וסמפונות.'],
+['עצבוב','כל שרירי הגרון: <b>RLN</b>, חוץ מ־<b>cricothyroid</b> (SLN חיצוני). המרחיב היחיד: <b>PCA</b>.'],
+['חירום','נתיב אוויר לפני הכל. חשד לאפיגלוטיטיס: לא מטרידים את הילד. בטיחות: אינטובציה בתנאים מבוקרים עם יכולת לניתוח.']],
+qs:[
+C('ילד בן 4, חום גבוה, ריור, יושב רכון קדימה, סטרידור.','מה עושים?',['לא לבדוק את הלוע; צוות נתיב אוויר לחדר ניתוח','לבדוק עם מרית','להשכיב ל־CT','אדרנלין ושחרור'],'אפיגלוטיטיס: כל גירוי עלול לגרום לחסימה מלאה. מאבטחים נתיב אוויר ואז תרביות ואנטיביוטיקה.'),
+C('תינוק בן 3 שבועות, סטרידור אינספירטורי שמחמיר בשכיבה על הגב ובאכילה, עולה במשקל.','מה האבחנה השכיחה?',['Laryngomalacia','Subglottic stenosis','Vascular ring','Croup'],'הסיבה השכיחה לסטרידור מולד. אבחנה בלרינגוסקופיה גמישה; רוב המקרים חולפים עד גיל שנה-שנתיים. supraglottoplasty במקרים קשים.'),
+M('איזה שריר הוא היחיד שמרחיק את קפלי הקול?',['Posterior cricoarytenoid','Cricothyroid','Lateral cricoarytenoid','Thyroarytenoid'],'לכן שיתוק דו־צדדי של RLN עלול לחסום את נתיב האוויר.'),
+C('בן 58, מעשן, צרידות 5 שבועות.','מה הצעד?',['לרינגוסקופיה','אנטיביוטיקה','PPI לשלושה חודשים','מנוחת קול וחזרה בעוד חודשיים'],'צרידות שלא חולפת תוך 4 שבועות, או עם דגלים אדומים בכל משך, מצריכה הדמיה ישירה של הגרון. לא מטפלים אמפירית לפני שמסתכלים.'),
+M('למה שיתוק קפל שמאל שכיח יותר?',['ה־RLN השמאלי ארוך ויורד לקשת אבי העורקים','הקפל השמאלי קצר יותר','אין RLN מימין','בגלל הוושט בלבד'],'לכן בשיתוק לא מוסבר מדמים מבסיס הגולגולת עד החזה.'),
+C('ילד בן שנתיים בלע סוללת כפתור לפני שעה. צילום: בוושט.','מה נכון?',['הוצאה אנדוסקופית מיידית','מעקב 24 שעות','להקיא','צילום חוזר מחר'],'נזק כימי חמור מתחיל תוך כשעתיים. מעל גיל שנה, אם בלע בתוך 12 שעות ויכול לבלוע, אפשר דבש בדרך, בלי לעכב את הפינוי.'),
+O('סדרי הסלמה בנתיב אוויר קשה',['חמצן ופתיחת נתיב אוויר','מסכה ואמבו / LMA','אינטובציה (וידאו/סיבית)','Cricothyroidotomy'],'במצב "can\'t intubate, can\'t oxygenate" עוברים מיד לגישה כירורגית דרך ה־cricothyroid membrane.'),
+C('מטופל 10 ימים אחרי טרכאוסטומיה, דימום קטן וטרי מהצינורית שנעצר.','ממה חוששים?',['Tracheo-innominate fistula','גרנולציה בלבד תמיד','זיהום קל','אפיסטקסיס'],'דימום מבשר! הערכה מיידית בנוכחות בכיר. בדימום מסיבי: ניפוח יתר של הבלון, לחץ אצבע על העורק כנגד עצם החזה, וחדר ניתוח.'),
+M('צינורית טרכאוסטומיה טרייה נשלפה לפני ההחלפה הראשונה. מה הסכנה?',['החדרה למסלול כוזב (false passage)','זיהום בלבד','צרידות','אין סכנה'],'לפני שהתעלה מתייצבת (כשבוע) עדיף לאבטח מלמעלה (אינטובציה) אם אפשר, או להשתמש בתפרי stay ובראייה ישירה.')
+]},
+
+{icon:'🧣',name:'צוואר, בלוטות ותריס',color:'#2b70c9',
+cards:[
+['גוש בצוואר במבוגר','ממאיר עד שהוכח אחרת אם: מעל שבועיים ללא זיהום ברור, מעל 1.5 ס"מ, קשה, מקובע או כיבי. בירור: בדיקה מלאה, CT/MRI עם ניגוד, <b>FNA</b>.'],
+['רוק','רוב הגידולים בפרוטיס, ורובם שפירים (<b>pleomorphic adenoma</b>). ככל שהבלוטה קטנה, הסיכוי לממאירות גדל.'],
+['זיהומים עמוקים','<b>Ludwig</b>: צלוליטיס דו־צדדית של רצפת הפה. הסכנה: נתיב אוויר.']],
+qs:[
+C('בן 52, גוש קשה בצוואר 3 שבועות, ללא חום.','מה הבדיקה הנכונה לאבחנה היסטולוגית?',['FNA','כריתת בלוטה פתוחה מיד','אנטיביוטיקה חוזרת','מעקב חצי שנה'],'ביופסיה פתוחה ראשונה עלולה לפגוע בטיפול. קודם אנדוסקופיה, הדמיה ו־FNA. גוש ציסטי במבוגר יכול להיות גרורה מ־HPV.'),
+M('גוש בקו האמצע שעולה בהוצאת לשון:',['ציסטה תירוגלוסלית','ציסטה ברנכיאלית','Plunging ranula','לימפומה'],'קשורה לעצם ה־hyoid. ניתוח Sistrunk (כולל גוף ה־hyoid). לפני כן US לוודא שיש בלוטת תריס תקינה.'),
+M('ציסטה ברנכיאלית (קשת שנייה) נמצאת לרוב:',['לפני SCM','בקו האמצע','בעורף','בתוך הפרוטיס תמיד'],'בקצה הקדמי של SCM. מעל גיל 40, "ציסטה ברנכיאלית" חדשה = לשלול ממאירות ציסטית.'),
+C('בת 45, גוש בפרוטיס וחולשת פנים באותו צד.','מה זה מרמז?',['ממאירות','Pleomorphic adenoma שפירה','אבן ברוק','Bell\'s palsy מקרית'],'גידול שפיר דוחף את העצב אך כמעט לא משתק. כאב, קיבוע ושיתוק = חשד לממאירות (mucoepidermoid, adenoid cystic).'),
+P('התאימי גידול',[['Pleomorphic adenoma','השכיח בפרוטיס'],['Warthin','מעשנים, לעיתים דו־צדדי'],['Adenoid cystic','פלישה פרינאורלית'],['Mucoepidermoid','הממאיר השכיח בפרוטיס']],'ל־pleomorphic יש סיכון להתמרה ממאירה ולהישנות, ולכן כורתים עם שוליים, לא enucleation.'),
+C('אחרי total thyroidectomy: נימול סביב הפה.','מה הסיבה?',['היפוקלצמיה','פגיעה ב־RLN','היפרתירואידיזם','המטומה'],'פגיעה/איסכמיה של הפאראתירואידים. בודקים סידן ו־PTH, נותנים סידן ו־calcitriol.'),
+C('שעתיים אחרי תירואידקטומי: צוואר מתנפח וקוצר נשימה.','מה עושים?',['לפתוח את התפרים ליד המיטה','CT דחוף','חמצן ולחכות','משכך כאבים'],'המטומה לוחצת על נתיב האוויר. משחררים מיד (עור ושרירים) ואז חדר ניתוח. לא שולחים להדמיה.'),
+C('בן 40, שן רקובה, נפיחות "עצית" תת־מנדיבולרית דו־צדדית, לשון מורמת.','מה העדיפות?',['אבטחת נתיב אוויר','עקירת השן בלבד','אנטיביוטיקה פומית','US בשבוע הבא'],'Ludwig\'s angina. נתיב אוויר (לרוב fiberoptic ער), אנטיביוטיקה רחבה IV, ניקוז לפי הצורך וטיפול בשן.'),
+T('גידולי אורופרינקס HPV־חיוביים (p16+) בעלי פרוגנוזה טובה יותר.',true,'ולכן יש להם staging נפרד ב־AJCC 8. לעיתים ההצגה היחידה היא גוש צווארי ציסטי.')
+]},
+
+{icon:'🔪',name:'אונקולוגיה, פנים ואנטומיה כירורגית',color:'#7a5cff',
+cards:[
+['SCC ראש־צוואר','גורמי סיכון: טבק, אלכוהול, HPV (אורופרינקס), EBV (נזופרינקס).'],
+['עצב הפנים','מסתעף לאחר היציאה מ־stylomastoid foramen: Temporal, Zygomatic, Buccal, Mandibular, Cervical.'],
+['מפלסי צוואר','I תת־סנטרי/תת־מנדיבולרי. II-IV לאורך הווריד הג\'וגולרי. V משולש אחורי. VI מרכזי.']],
+qs:[
+C('בת 30, שיתוק פנים היקפי מלא מאתמול, ללא ממצא אחר.','מה הטיפול?',['סטרואידים תוך 72 שעות והגנה על העין','אנטי־ויראלי לבדו','CT ו־המתנה','פיזיותרפיה בלבד'],'Bell\'s palsy. אנטי־ויראלי לבדו לא מומלץ (אפשר כתוספת). דמעות מלאכותיות וסגירת עפעף בלילה. אם אין החלמה תוך 3 חודשים או יש מהלך לא טיפוסי: בירור.'),
+M('איך מבדילים שיתוק פנים מרכזי מהיקפי?',['במרכזי המצח נשמר','במרכזי המצח משותק','בהיקפי אין פגיעה בעין','אין הבדל'],'למצח עצבוב קורטיקלי דו־צדדי. חולשה בחצי פנים תחתון בלבד = חשד לשבץ.'),
+C('שיתוק פנים, כאב אוזן ושלפוחיות באפרכסת.','מה האבחנה?',['Ramsay Hunt (VZV)','Bell\'s palsy','Otitis externa','Cholesteatoma'],'טיפול בסטרואידים ואנטי־ויראלי. פרוגנוזה פחות טובה מ־Bell.'),
+M('הסימן המוקדם של סרטן גלוטי:',['צרידות','גוש בצוואר','קוצר נשימה','כאב אוזן'],'לכן מתגלה מוקדם, ובגלל ניקוז לימפטי דל הפרוגנוזה טובה. supraglottic מתגלה מאוחר עם גרורות צוואריות. כאב אוזן עם אוזן תקינה = referred, דגל אדום.'),
+C('בן 45 ממוצא דרום־מזרח אסייתי, OME חד־צדדי, גוש בצוואר ודימום מהאף.','מה האבחנה?',['קרצינומה של הנזופרינקס','סינוסיטיס','לימפדניטיס','JNA'],'קשור ל־EBV. הטיפול העיקרי: קרינה, עם או בלי כימותרפיה (לא ניתוח).'),
+M('בפרוטידקטומיה, נקודת ציון לאיתור עצב הפנים:',['Tragal pointer ו־tympanomastoid suture','העצם ההיואידית','קשת אבי העורקים','הסחוס הקריקואידי'],'גם הבטן האחורית של digastric. שאלה מועדפת בחדר ניתוח.'),
+M('איזה מבנה נפגע בכאב/חולשה בהרמת כתף אחרי neck dissection?',['Spinal accessory (XI)','Hypoglossal (XII)','Vagus (X)','Phrenic'],'XI מעצבב trapezius. XII: סטיית לשון לצד הפגוע. X: צרידות. Phrenic: סרעפת.'),
+P('התאימי עצב לפגיעה',[['RLN','צרידות'],['Hypoglossal','סטיית לשון'],['Marginal mandibular','אסימטריה של השפה התחתונה'],['Chorda tympani','שינוי בטעם']],'ידיעת "מה נפגע אם חתכתי כאן" היא בדיוק מה שבכירים שואלים.'),
+M('מה פירוש ראשי התיבות SND בצוואר?',['Selective neck dissection','Sudden nerve deafness','Septal nasal deviation','Salivary node disease'],'Radical: מפלסים I-V עם SCM, IJV ו־XI. Modified radical: שומר לפחות אחד מהם. Selective: שומר מפלסים.')
+]},
+
+{icon:'🏆',name:'החודש במחלקה',color:'#e6a100',
+cards:[
+['הצגת מקרה ב־60 שניות','<b>SBAR</b>: מצב, רקע, הערכה, המלצה. פותחים בגיל, תלונה ודחיפות. מסיימים בתוכנית שלך.'],
+['בתורנות','קודם נתיב אוויר והמודינמיקה, אחר כך היסטוריה. קוראים לבכיר <b>מוקדם</b>.'],
+['מה רואים בך','הגעה מוקדמת, מעקב אחר מטופלים, קריאה על הניתוחים של מחר, כנות ("לא יודעת, אבדוק"), יוזמה ושיתוף עם אחיות.'],
+['להתאמן','אוטוסקופיה, רינוסקופיה קדמית, בדיקת חלל הפה והצוואר, עצבים קרניאליים, מזלגות קול.']],
+qs:[
+C('את מתקשרת לבכיר בלילה על מטופל עם דימום אחרי כריתת שקדים.','איזו פתיחה הכי טובה?',['"ילד בן 6, יום 6 אחרי כריתת שקדים, מדמם כעת, דופק 140. אני חושבת שצריך חדר ניתוח"','"סליחה שאני מפריעה, יש ילד..."','"יש לי שאלה על שקדים"','"אמא שלו מספרת שלפני שבוע..."'],'מתחילים בדחיפות: מי, מה, סימנים חיוניים והערכה שלך. הרקע מגיע אחר כך.'),
+C('בכיר שואל שאלה שאינך יודעת.','מה עונים?',['"לא בטוחה. אני חושבת ש... ואבדוק עד מחר"','להמציא בביטחון','לשתוק','"לא למדנו את זה"'],'כנות יחד עם חשיבה בקול ומעקב. ואז באמת חוזרים עם התשובה.'),
+O('סדרי הצגת מקרה',['זיהוי ותלונה עיקרית','מהלך המחלה ורקע','בדיקה גופנית וממצאים','אבחנה מבדלת','תוכנית'],'מבנה קבוע מראה חשיבה מסודרת.'),
+M('במיון במקביל: איזה מטופל ראשון?',['ילד עם סטרידור וריור','אוזן כואבת 3 ימים','פקק שעווה','טינטון שנה'],'Triage: נתיב אוויר תמיד ראשון.'),
+M('איך מחזיקים אוטוסקופ בילד?',['אחיזת "עיפרון" כשהיד נשענת על הלחי','באגרוף, באוויר','ביד אחת בלי תמיכה','לא חשוב'],'אם הילד זז, היד זזה איתו ולא פוצעת. במבוגר מושכים אפרכסת למעלה ולאחור; בתינוק למטה ולאחור.'),
+C('שואלים אותך בראיון: "למה א.א.ג?"','איזו תשובה חזקה יותר?',['סיפור קונקרטי מהמחלקה, מה נהנית בו ומה תתרמי','"זו התמחות עם אורח חיים נוח"','"לא התקבלתי לפלסטיקה"','"תמיד רציתי להיות מנתחת"'],'ספציפיות משכנעת: מקרה, מיומנות (מיקרוכירורגיה, אנדוסקופיה, ילדים ומבוגרים), תוכנית למחקר.'),
+C('בוקר: מטופל שלך אחרי ניתוח אף עם חום ונוזל שקוף.','מה עושים?',['לבדוק, לחשוב על CSF leak ולעדכן בכיר','להמתין לביקור','לתת פרצטמול ולשכוח','לשאול את המטופל אם מפריע'],'בודקים בעצמכם, מגבשים השערה ומדווחים בזמן. חום עם חשד ל־CSF = לחשוב על מנינגיטיס.'),
+T('כדאי להציע להשתתף בפרויקט מחקר או להציג במועדון קריאה.',true,'זה מראה מחויבות. הציעי רק מה שתוכלי לסיים.'),
+C('תינוק עם סטרידור, סוללה באף, ומטופל עם גוש. את לבד.','מה הדבר הנכון?',['להזעיק עזרה ולטפל בנתיב האוויר קודם','להסתדר לבד','לטפל לפי סדר הגעה','להתחיל מהגוש'],'לקרוא לעזרה אינו חולשה. זה בדיוק מה שמחפשים במתמחה בטוחה.')
+]}
+];
+const KEY='ent-lomda-v1';
+const fresh=()=>({xp:0,streak:0,last:'',day:'',dxp:0,stars:{},miss:{},mute:false,open:false});
+let S=fresh();try{S={...S,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=document.getElementById('app');
+let L=null; // שיעור פעיל
+const today=(d=0)=>{const x=new Date();x.setDate(x.getDate()+d);return x.toLocaleDateString('en-CA')};
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const Q=id=>{const[l,i]=id.split('.').map(Number);return LEVELS[l].qs[i]};
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+
+let AC;
+function beep(freqs){if(S.mute)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();freqs.forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+i*.09;o.frequency.value=f;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+.22)})}catch(e){}}
+function confetti(){for(let i=0;i<60;i++){const c=document.createElement('i');c.className='conf';c.style.cssText=`left:${Math.random()*100}vw;background:hsl(${Math.random()*360} 85% 55%);animation-delay:${Math.random()*.5}s`;document.body.append(c);setTimeout(()=>c.remove(),2600)}}
+
+function audiogram(g){const F=['250','500','1000','2000','4000'],x=i=>60+i*80,y=v=>30+v*2;
+let s='<svg viewBox="0 0 420 260" role="img" aria-label="אודיוגרם: '+F.map((f,i)=>f+'Hz air '+g.a[i]+' bone '+g.b[i]).join(', ')+'" fill="currentColor" font-size="12">';
+for(let v=0;v<=100;v+=20)s+=`<line x1="50" x2="390" y1="${y(v)}" y2="${y(v)}" stroke="currentColor" opacity=".18"/><text x="40" y="${y(v)+4}" text-anchor="end">${v}</text>`;
+F.forEach((f,i)=>s+=`<text x="${x(i)}" y="18" text-anchor="middle">${f}</text>`);
+s+=`<polyline fill="none" stroke="#ff4b4b" stroke-width="2" points="${g.a.map((v,i)=>x(i)+','+y(v))}"/>`;
+g.a.forEach((v,i)=>s+=`<circle cx="${x(i)}" cy="${y(v)}" r="7" fill="none" stroke="#ff4b4b" stroke-width="2.5"/>`);
+g.b.forEach((v,i)=>s+=`<text x="${x(i)-11}" y="${y(v)+6}" font-size="18" font-weight="700" text-anchor="middle">&lt;</text>`);
+return s+'<text x="220" y="252" text-anchor="middle">○ Air (right)   &lt; Bone   ·   Hz / dB HL</text></svg>'}
+function tymp(p){const x=v=>210+v*.6;return `<svg viewBox="0 0 420 180" role="img" aria-label="טימפנוגרמה עם שיא בלחץ ${p}" fill="currentColor" font-size="12"><line x1="30" x2="390" y1="150" y2="150" stroke="currentColor"/><line x1="${x(0)}" x2="${x(0)}" y1="15" y2="150" stroke="currentColor" stroke-dasharray="4" opacity=".4"/><path fill="none" stroke="#1cb0f6" stroke-width="3" d="M30 145 C${x(p)-50} 142 ${x(p)-25} 110 ${x(p)} 35 C${x(p)+25} 110 ${x(p)+50} 142 390 145"/>${[-200,0,200].map(v=>`<text x="${x(v)}" y="166" text-anchor="middle">${v}</text>`).join('')}<text x="390" y="178" text-anchor="end">daPa</text></svg>`}
+
+function streakNow(){return S.last===today()||S.last===today(-1)?S.streak:0}
+function addXP(n){if(S.day!==today()){S.day=today();S.dxp=0}S.xp+=n;S.dxp+=n}
+const unlocked=i=>S.open||i===0||S.stars[i-1]>0;
+
+function home(){L=null;const d=S.day===today()?S.dxp:0,cur=LEVELS.findIndex((_,i)=>!S.stars[i]),n=Object.keys(S.miss).length,done=Object.keys(S.stars).length;
+const off=[0,55,90,55,0,-55,-90,-55,0,0];
+$.innerHTML=`<div class="top"><span>🔥 ${streakNow()}</span><span>⚡ ${S.xp}</span><span>🏅 ${done}/10</span><button class="icon" data-a="mute" aria-label="צליל">${S.mute?'🔇':'🔊'}</button></div>
+<div class="goal"><i style="width:${Math.min(100,d*2)}%"></i></div><div class="small">${d>=50?'היעד היומי הושלם 🎉':`היעד היומי: ${d}/50 נקודות`}</div>
+<div class="hero"><img src="dr-vic.svg" alt="Dr. Vic"><div><b>Dr. Vic - EGG</b><br><span class="small">הדרך להתמחות בא.א.ג: עשרה שלבים</span></div></div><div class="unit">מושגים, מקרים, והסבר לכל טעות.</div>
+${n?`<button class="btn red" data-a="review">🔁 חזרה על הטעויות שלי (${n})</button>`:''}
+<div class="path">${LEVELS.map((l,i)=>`<div class="stop" style="transform:translateX(${off[i]}px)"><button class="node ${unlocked(i)?'':'lock'} ${i===cur?'cur':''}" style="--c:${l.color}" data-a="level" data-i="${i}" aria-label="שלב ${i+1}: ${l.name}">${unlocked(i)?l.icon:'🔒'}</button><div class="lbl">${i+1}. ${l.name}<div class="stars">${'★'.repeat(S.stars[i]||0)}</div></div></div>`).join('')}</div>
+<button class="btn" data-a="exam">🎓 מבחן מסכם: 25 שאלות מעורבות</button>
+<button class="btn ghost" data-a="open">${S.open?'חזרה למסלול לפי הסדר':'פתיחת כל השלבים'}</button>
+<p class="small">כלי לימוד ולא מקור לקבלת החלטות קליניות. מינונים והנחיות יש לאמת מול פרוטוקול המחלקה. ההתקדמות נשמרת במכשיר הזה.</p>`;
+scrollTo(0,0)}
+
+function start(kind,i){let ids;
+if(kind==='level')ids=LEVELS[i].qs.map((_,j)=>i+'.'+j);
+else if(kind==='review')ids=shuf(Object.keys(S.miss).filter(Q)).slice(0,15);
+else ids=shuf(LEVELS.flatMap((l,a)=>l.qs.map((_,j)=>a+'.'+j))).slice(0,25);
+if(!ids.length)return home();
+L={kind,i,card:kind==='level'?0:-1,queue:ids,total:ids.length,done:0,wrong:0,hearts:5,xp:0,combo:0};render()}
+
+const head=(p,extra)=>`<div class="head"><button class="icon" data-a="home" aria-label="יציאה">✕</button><div class="bar"><i style="width:${p}%"></i></div>${extra||''}</div>`;
+
+function render(){if(!L)return home();
+if(L.card>=0){const l=LEVELS[L.i],c=l.cards[L.card];
+$.innerHTML=head(100*L.card/l.cards.length)+`<div class="tag">${l.icon} ${l.name} · מושג ${L.card+1}/${l.cards.length}</div><div class="concept"><h2>${c[0]}</h2><div>${c[1]}</div></div><button class="btn" data-a="next">${L.card===l.cards.length-1?'לתרגול!':'הבנתי, המשך'}</button>${L.card?'<button class="btn ghost" data-a="back">חזרה</button>':''}`;return scrollTo(0,0)}
+if(!L.queue.length)return finish();
+if(L.hearts<=0)return noHearts();
+const id=L.queue[0],q=Q(id);L.sel=null;L.checked=false;
+let body='';
+if(q.t==='mc'){L.opts=shuf(q.o.map((t,k)=>({t,ok:k===0})));body=L.opts.map((o,k)=>`<button class="opt" data-a="pick" data-k="${k}">${o.t}</button>`).join('')}
+if(q.t==='tf'){L.opts=[{t:'נכון',ok:q.a===true},{t:'לא נכון',ok:q.a===false}];body=L.opts.map((o,k)=>`<button class="opt" data-a="pick" data-k="${k}">${o.t}</button>`).join('')}
+if(q.t==='ord'){L.seq=[];L.pool=shuf(q.o.map((_,k)=>k));body='<div id="ord"></div>'}
+if(q.t==='match'){L.pair=null;L.got=0;L.slip=false;const a=shuf(q.p.map((_,k)=>k)),b=shuf(q.p.map((_,k)=>k));body='<div class="cols">'+a.map((k,n)=>`<button class="opt" data-a="m" data-s="0" data-k="${k}">${q.p[k][0]}</button><button class="opt" data-a="m" data-s="1" data-k="${b[n]}">${q.p[b[n]][1]}</button>`).join('')+'</div>'}
+const kind={mc:q.v?'🩺 מקרה קליני':'בחרי תשובה',tf:'נכון או לא?',ord:'🔢 לחצי לפי הסדר',match:'🔗 התאימי זוגות'}[q.t];
+$.innerHTML=head(100*L.done/L.total,`<b>❤️ ${L.hearts}</b>`)+`<div class="tag">${kind}</div>${q.v?`<div class="case">${q.v}</div>`:''}<h2 class="q">${q.q}</h2>${q.g?audiogram(q.g):''}${q.ty!==undefined?tymp(q.ty):''}${body}${q.t!=='match'?'<div class="sheet"><div><button class="btn" data-a="check" id="check" disabled>בדיקה</button></div></div>':''}`;
+if(q.t==='ord')drawOrd();scrollTo(0,0)}
+
+function drawOrd(){const q=Q(L.queue[0]);document.getElementById('ord').innerHTML=L.seq.map((k,n)=>`<button class="opt on" data-a="un" data-k="${k}">${n+1}. ${q.o[k]}</button>`).join('')+(L.seq.length?'<hr style="border-color:var(--line)">':'')+L.pool.filter(k=>!L.seq.includes(k)).map(k=>`<button class="opt" data-a="add" data-k="${k}">${q.o[k]}</button>`).join('');document.getElementById('check').disabled=L.seq.length<q.o.length}
+
+function verdict(ok){const id=L.queue[0],q=Q(id);L.checked=true;L.ok=ok;
+let right='';if(!ok){if(q.t==='mc'||q.t==='tf')right=L.opts.find(o=>o.ok).t;if(q.t==='ord')right=q.o.join(' ← ')}
+if(ok){L.combo++;const g=10+(L.combo>=3?5:0);L.xp+=g;addXP(g);L.done++;if(L.kind==='review')delete S.miss[id];beep([660,880])}
+else{L.combo=0;L.hearts--;L.wrong++;S.miss[id]=1;beep([220,160])}
+save();
+let s=document.querySelector('.sheet');if(!s){s=document.createElement('div');$.append(s)}
+s.className='sheet '+(ok?'ok':'no');
+s.innerHTML=`<div role="status"><h3>${ok?(L.combo>=3?`🔥 ${L.combo} ברצף! +15`:'✅ מצוין!'):'❌ לא בדיוק'}</h3>${right?`<div><b>התשובה:</b> <bdi>${right}</bdi></div>`:''}<p class="why">💡 ${q.e}</p><button class="btn ${ok?'':'red'}" data-a="cont">המשך</button>${ok?'':'<div class="small">השאלה תחזור בהמשך.</div>'}</div>`}
+
+function noHearts(){$.innerHTML=`<div class="end"><div class="big">💔</div><h2>נגמרו הלבבות</h2><p>זה בדיוק הזמן שבו לומדים. חזרי על המושגים והמשיכי מאותה נקודה.</p>${L.kind==='level'?'<button class="btn" data-a="refill">לחזור על המושגים ולהמשיך ❤️×5</button>':'<button class="btn" data-a="refill">להמשיך ❤️×5</button>'}<button class="btn ghost" data-a="home">למסלול</button></div>`}
+
+function finish(){const acc=Math.round(100*L.total/(L.total+L.wrong)),st=L.wrong===0?3:L.wrong<=3?2:1;
+if(!L.saved){L.saved=true;if(L.kind==='level')S.stars[L.i]=Math.max(st,S.stars[L.i]||0);if(S.last!==today()){S.streak=S.last===today(-1)?S.streak+1:1;S.last=today()}save();confetti();beep([523,659,784,1046])}
+$.innerHTML=`<div class="end"><img class="endimg" src="dr-vic.svg" alt="Dr. Vic"><h2>${L.kind==='level'?`סיימת את שלב ${L.i+1}!`:L.kind==='review'?'החזרה הושלמה!':acc>=85?'עברת את המבחן בגדול!':'סיימת את המבחן'}</h2><div class="stars" style="font-size:34px">${'★'.repeat(st)}${'☆'.repeat(3-st)}</div><div class="tiles"><div class="tile">⚡ ${L.xp}<div class="small">נקודות</div></div><div class="tile">🎯 ${acc}%<div class="small">דיוק</div></div><div class="tile">🔥 ${S.streak}<div class="small">ימים</div></div></div>
+${L.kind==='level'&&L.i<9?`<button class="btn" data-a="level" data-i="${L.i+1}">לשלב הבא</button>`:''}<button class="btn ghost" data-a="home">למסלול</button></div>`}
+
+$.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,k=+b.dataset.k;
+if(a==='home')return home();
+if(a==='mute'){S.mute=!S.mute;save();return home()}
+if(a==='open'){S.open=!S.open;save();return home()}
+if(a==='level'){const i=+b.dataset.i;if(unlocked(i))start('level',i);return}
+if(a==='review'||a==='exam')return start(a);
+if(!L)return;
+if(a==='next'){L.card++;if(L.card>=LEVELS[L.i].cards.length)L.card=-1;return render()}
+if(a==='back'){L.card--;return render()}
+if(a==='refill'){L.hearts=5;if(L.kind==='level')L.card=0;return render()}
+if(a==='cont'){const id=L.queue.shift();if(!L.ok)L.queue.push(id);return render()}
+if(L.checked)return;
+if(a==='pick'){L.sel=k;$.querySelectorAll('[data-a=pick]').forEach(x=>x.classList.toggle('on',+x.dataset.k===k));document.getElementById('check').disabled=false;return}
+if(a==='add'){L.seq.push(k);return drawOrd()}
+if(a==='un'){L.seq=L.seq.filter(x=>x!==k);return drawOrd()}
+if(a==='check'){const q=Q(L.queue[0]);if(q.t==='ord'){const ok=L.seq.every((x,n)=>x===n);$.querySelectorAll('#ord .opt').forEach((x,n)=>x.className='opt '+(L.seq[n]===n?'ok':'no'));return verdict(ok)}
+$.querySelectorAll('[data-a=pick]').forEach(x=>{const o=L.opts[+x.dataset.k];x.className='opt'+(o.ok?' ok':+x.dataset.k===L.sel?' no':'')});return verdict(L.opts[L.sel].ok)}
+if(a==='m'){if(b.classList.contains('done'))return;const p=L.pair;
+if(!p||p.dataset.s===b.dataset.s){$.querySelectorAll('[data-a=m]').forEach(x=>x.classList.remove('on','no'));b.classList.add('on');L.pair=b;return}
+L.pair=null;p.classList.remove('on');
+if(p.dataset.k===b.dataset.k){[p,b].forEach(x=>x.classList.add('ok','done'));L.got++;beep([700]);if(L.got===Q(L.queue[0]).p.length)verdict(!L.slip)}
+else{L.slip=true;[p,b].forEach(x=>{x.classList.remove('no');void x.offsetWidth;x.classList.add('no')});beep([180])}}
+});
+
+// שמירת מצב בעת עדכון הדף
+window.claude?.hot?.snapshot(()=>({L}));
+const boot=d=>{L=d&&d.L||null;if(L&&L.checked){const id=L.queue.shift();if(!L.ok)L.queue.push(id)}L?render():home()};
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+</script>
+</body>
+</html>
